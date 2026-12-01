@@ -67,7 +67,8 @@ qua các lần build), không có thì ký ad-hoc. Lưu ý: máy chỉ có Comma
 | `Store.swift` | Trạng thái app: lọc, nhóm theo thời gian, biểu đồ, thẻ, thư mục, cache |
 | `FileEntry.swift` | Mô hình file, quy tắc bỏ qua đường dẫn, định dạng ngày/dung lượng |
 | `FileKind.swift` | Nhóm định dạng (đuôi file) và mốc thời gian |
-| `ContentView.swift` | Sidebar, dòng thời gian, menu chuột phải |
+| `ContentView.swift` | Khung cửa sổ, dòng thời gian (danh sách file), menu chuột phải |
+| `Sidebar.swift` | Thanh bên: icon + số + thanh tỉ lệ, ô chọn trượt, hover, kéo thả đổi thứ tự, thẻ Finder |
 | `DocIcons.swift` | Icon tự vẽ cho Markdown (M↓) và PDF (nhãn đỏ) — icon hệ thống của hai loại này chỉ là tờ giấy trắng |
 | `ActivityChart.swift` | Biểu đồ hoạt động: rê chuột, bấm lọc ngày, dòng tóm tắt |
 | `DetailView.swift` | Ô xem trước Quick Look + thông tin Spotlight (MDItem) |

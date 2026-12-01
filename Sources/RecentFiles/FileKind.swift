@@ -20,20 +20,6 @@ enum FileKind: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    var symbol: String {
-        switch self {
-        case .all:        return "tray.full"
-        case .markdown:   return "text.document"
-        case .pdf:        return "doc.richtext"
-        case .word:       return "doc.text"
-        case .excel:      return "tablecells"
-        case .powerpoint: return "rectangle.on.rectangle.angled"
-        case .html:       return "chevron.left.forwardslash.chevron.right"
-        case .ebook:      return "book"
-        case .archive:    return "archivebox"
-        }
-    }
-
     var extensions: [String] {
         switch self {
         case .all:        return []

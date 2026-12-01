@@ -1,4 +1,3 @@
-import Charts
 import QuickLook
 import SwiftUI
 
@@ -8,7 +7,7 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             Sidebar()
-                .navigationSplitViewColumnWidth(min: 120, ideal: 140, max: 260)
+                .navigationSplitViewColumnWidth(min: 112, ideal: 128, max: 220)
         } detail: {
             // Cột xem trước là inspector: ẩn/hiện được (⇧⌘P hoặc nút bên phải thanh công cụ),
             // ẩn đi thì danh sách giãn ra hết chiều ngang.
@@ -47,66 +46,6 @@ struct ContentView: View {
                 .help(store.field.help)
             }
         }
-    }
-}
-
-// MARK: - Sidebar
-
-struct Sidebar: View {
-    @EnvironmentObject var store: Store
-
-    var body: some View {
-        List(selection: Binding(get: { store.kind }, set: { store.kind = $0 ?? .all })) {
-            // Chỉ icon + số file, không chữ. Tên nhóm hiện khi rê chuột và trên thanh tiêu đề.
-            // Kéo thả để đổi thứ tự (lưu lại cho lần sau).
-            Section {
-                ForEach(store.kindOrder) { k in
-                    let n = store.counts[k] ?? 0
-                    HStack {
-                        Image(nsImage: DocIcons.kindIcon(k))
-                            .resizable()
-                            .interpolation(.high)
-                            .frame(width: 30, height: 30)
-                        Spacer(minLength: 4)
-                    }
-                    .padding(.vertical, 1)
-                    .badge(n)
-                    .tag(k)
-                    .help(k.title)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(k.title), \(n) file")
-                }
-                .onMove { store.moveKinds(from: $0, to: $1) }
-            }
-            if !store.tags.isEmpty {
-                Section("Thẻ Finder") {
-                    ForEach(store.tags) { t in
-                        facetRow(t, symbol: "tag", isOn: store.tag == t.key) {
-                            store.tag = store.tag == t.key ? nil : t.key
-                        }
-                    }
-                }
-            }
-        }
-        .listStyle(.sidebar)
-    }
-
-    private func facetRow(_ f: Facet, symbol: String, isOn: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack {
-                Label {
-                    Text(f.label).lineLimit(1).truncationMode(.middle)
-                } icon: {
-                    Image(systemName: isOn ? symbol + ".fill" : symbol)
-                        .foregroundStyle(isOn ? Color.accentColor : .secondary)
-                }
-                Spacer()
-                Text("\(f.count)").foregroundStyle(.secondary).monospacedDigit().font(.callout)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .fontWeight(isOn ? .semibold : .regular)
     }
 }
 
