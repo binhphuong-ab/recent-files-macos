@@ -12,6 +12,13 @@ struct RecentFilesApp: App {
         }
         .commands {
             CommandGroup(replacing: .newItem) {}
+            // Menu Xem (View) có sẵn của hệ thống — thêm mục ngay dưới các mục thanh bên.
+            CommandGroup(after: .sidebar) {
+                Button(store.showDetail ? "Ẩn cột xem trước" : "Hiện cột xem trước") {
+                    withAnimation { store.showDetail.toggle() }
+                }
+                .keyboardShortcut("p", modifiers: [.command, .shift])
+            }
             CommandMenu("File") {
                 Button("Mở") { if let e = store.selectedEntry { store.open(e) } }
                     .keyboardShortcut("o")

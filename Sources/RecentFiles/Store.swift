@@ -32,6 +32,10 @@ final class Store: ObservableObject {
             if quickLookURL != nil { quickLookURL = selectedEntry?.url }
         }
     }
+    /// Cột xem trước bên phải đang hiện hay ẩn (nhớ qua các lần mở app).
+    @Published var showDetail = UserDefaults.standard.object(forKey: "showDetail") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showDetail, forKey: "showDetail") }
+    }
     /// Khác nil thì bảng Xem nhanh (Quick Look) đang hiện file này.
     @Published var quickLookURL: URL?
     @Published private(set) var selectedInfo = SpotlightInfo()

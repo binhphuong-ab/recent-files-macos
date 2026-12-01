@@ -20,6 +20,8 @@ theo **dòng thời gian, mới nhất trước** — không tự quét ổ đĩ
   mà Finder ít bày ra: **tải về từ trang nào**, số trang, tác giả, tiêu đề tài liệu.
 - **Space** (hoặc ⌘Y) mở bảng Xem nhanh lớn như Finder; bảng đi theo dòng đang chọn, Space lần nữa
   để đóng. Gõ dấu cách trong ô tìm vẫn bình thường.
+- **⇧⌘P** (menu Xem, hoặc nút bên phải thanh công cụ) ẩn / hiện cột xem trước, để danh sách giãn
+  hết chiều ngang. App nhớ lựa chọn này cho lần mở sau.
 - Nhấp đúp / ⌘O mở bằng app mặc định · chuột phải → *Mở bằng…* · ⌘R hiện trong Finder ·
   ⌥⌘C sao chép đường dẫn · **kéo file ra** để đính kèm vào mail, Zalo, trình duyệt.
 - Tự cập nhật khi file được tạo / sửa / xoá; mở app là có danh sách ngay nhờ bộ nhớ đệm

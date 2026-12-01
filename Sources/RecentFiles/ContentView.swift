@@ -9,11 +9,15 @@ struct ContentView: View {
         NavigationSplitView {
             Sidebar()
                 .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 300)
-        } content: {
-            Timeline()
-                .navigationSplitViewColumnWidth(min: 380, ideal: 480)
         } detail: {
-            DetailView()
+            // Cột xem trước là inspector: ẩn/hiện được (⇧⌘P hoặc nút bên phải thanh công cụ),
+            // ẩn đi thì danh sách giãn ra hết chiều ngang.
+            Timeline()
+                .frame(minWidth: 380)
+                .inspector(isPresented: $store.showDetail) {
+                    DetailView()
+                        .inspectorColumnWidth(min: 300, ideal: 420, max: 800)
+                }
         }
         .searchable(text: $store.searchText, placement: .toolbar,
                     prompt: store.searchContent ? "Tìm trong nội dung file" : "Tìm theo tên, thư mục")
@@ -24,6 +28,14 @@ struct ContentView: View {
                     Label("Tìm trong nội dung", systemImage: "text.magnifyingglass")
                 }
                 .help("Tìm cả chữ bên trong PDF, Word, Excel, Markdown… (dùng chỉ mục Spotlight)")
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    withAnimation { store.showDetail.toggle() }
+                } label: {
+                    Label(store.showDetail ? "Ẩn xem trước" : "Hiện xem trước", systemImage: "sidebar.right")
+                }
+                .help(store.showDetail ? "Ẩn cột xem trước (⇧⌘P)" : "Hiện cột xem trước (⇧⌘P)")
             }
             ToolbarItem(placement: .navigation) {
                 Picker("Dòng thời gian", selection: $store.field) {
