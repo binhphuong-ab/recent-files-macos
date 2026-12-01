@@ -104,9 +104,9 @@ struct Timeline: View {
     var body: some View {
         VStack(spacing: 0) {
             ActivityChart()
-                .frame(height: 74)
                 .padding(.horizontal, 12)
                 .padding(.top, 8)
+                .padding(.bottom, 4)
             FilterChips()
             Divider()
             if store.sections.isEmpty {
@@ -246,46 +246,6 @@ struct FileMenu: View {
     }
 }
 
-// MARK: - Biểu đồ hoạt động
-
-struct ActivityChart: View {
-    @EnvironmentObject var store: Store
-
-    var body: some View {
-        Chart(store.activity) { d in
-            BarMark(x: .value("Ngày", d.day, unit: .day),
-                    y: .value("File", d.count))
-            .foregroundStyle(barColor(d.day))
-            .cornerRadius(1.5)
-        }
-        .chartYAxis(.hidden)
-        .chartXAxis {
-            AxisMarks(values: .stride(by: .day, count: 7)) { _ in
-                AxisValueLabel(format: .dateTime.day().month(.defaultDigits), centered: false)
-                    .font(.system(size: 9))
-            }
-        }
-        .chartOverlay { proxy in
-            GeometryReader { geo in
-                Rectangle().fill(.clear).contentShape(Rectangle())
-                    .onTapGesture { location in
-                        guard let plot = proxy.plotFrame else { return }
-                        let x = location.x - geo[plot].origin.x
-                        guard let date: Date = proxy.value(atX: x) else { return }
-                        let d = Calendar.current.startOfDay(for: date)
-                        store.day = store.day == d ? nil : d
-                    }
-            }
-        }
-        .help("Số file theo ngày (60 ngày) của dòng thời gian đang chọn. Bấm vào một cột để xem riêng ngày đó, bấm lại để bỏ.")
-    }
-
-    private func barColor(_ day: Date) -> Color {
-        guard let sel = store.day else { return .accentColor.opacity(0.75) }
-        return sel == day ? .accentColor : .secondary.opacity(0.3)
-    }
-}
-
 struct FilterChips: View {
     @EnvironmentObject var store: Store
 
@@ -294,7 +254,7 @@ struct FilterChips: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     if let d = store.day {
-                        chip("calendar", d.formatted(.dateTime.weekday(.wide).day().month().year())) { store.day = nil }
+                        chip("calendar", ActivityChart.dayTitle(d)) { store.day = nil }
                     }
                     if let t = store.tag {
                         chip("tag", t) { store.tag = nil }

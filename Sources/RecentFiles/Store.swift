@@ -118,7 +118,54 @@ final class Store: ObservableObject {
 
     func clearFilters() { day = nil; tag = nil }
 
-    private var pathFilter: PathFilter { PathFilter(rules: excludeRules, includeVolumes: includeVolumes) }
+    private var pathFilter: PathFilter {
+        PathFilter(rules: excludeRules + "\n" + excludedFolders.joined(separator: "\n"), includeVolumes: includeVolumes)
+    }
+
+    // MARK: - Thư mục loại trừ (dán đường dẫn trong Cài đặt)
+
+    /// Đường dẫn tuyệt đối, không có "/" cuối. Mọi file nằm trong các thư mục này bị ẩn.
+    @Published private(set) var excludedFolders: [String] = UserDefaults.standard.stringArray(forKey: "excludedFolders") ?? [] {
+        didSet { UserDefaults.standard.set(excludedFolders, forKey: "excludedFolders") }
+    }
+
+    /// Thêm một thư mục từ chuỗi người dùng dán vào. Trả về lỗi để hiện, nil nếu thành công.
+    func addExcludedFolder(_ raw: String) -> String? {
+        let path = Self.normalizeFolder(raw)
+        guard path.hasPrefix("/") else { return "Đường dẫn phải bắt đầu bằng / hoặc ~" }
+        var isDir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir) else { return "Không tìm thấy thư mục này" }
+        guard isDir.boolValue else { return "Đây là file, không phải thư mục" }
+        guard path != NSHomeDirectory(), path != "/" else { return "Không thể loại trừ cả thư mục người dùng" }
+        guard !excludedFolders.contains(where: { path == $0 || path.hasPrefix($0 + "/") }) else {
+            return "Thư mục này đã nằm trong danh sách loại trừ"
+        }
+        // Thêm thư mục cha thì bỏ các thư mục con đã có — thừa.
+        excludedFolders = (excludedFolders.filter { !$0.hasPrefix(path + "/") } + [path]).sorted()
+        // Ẩn ngay trên danh sách hiện có, rồi hỏi lại Spotlight với bộ lọc mới.
+        let filter = pathFilter
+        receive(entries.filter { filter.accepts($0.path) }, finished: false)
+        restart()
+        return nil
+    }
+
+    func removeExcludedFolder(_ path: String) {
+        excludedFolders.removeAll { $0 == path }
+        restart()
+    }
+
+    /// Chấp nhận mọi kiểu dán: "~/esp", "/Users/x/esp/", "'/a b'", "/a\ b" (kéo từ Terminal),
+    /// "file:///Users/x/esp".
+    static func normalizeFolder(_ raw: String) -> String {
+        var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if s.count >= 2, let f = s.first, let l = s.last, (f == "\"" && l == "\"") || (f == "'" && l == "'") {
+            s = String(s.dropFirst().dropLast())
+        }
+        if s.hasPrefix("file://"), let u = URL(string: s) { s = u.path }
+        s = s.replacingOccurrences(of: "\\ ", with: " ")
+        s = (s as NSString).expandingTildeInPath
+        return (s as NSString).standardizingPath
+    }
 
     /// Gọi lại khi đổi quy tắc bỏ qua.
     func restart() {

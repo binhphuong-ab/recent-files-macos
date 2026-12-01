@@ -117,7 +117,7 @@ enum IconCache {
     static func icon(_ ext: String) -> NSImage {
         if let img = cache[ext] { return img }
         let type = UTType(filenameExtension: ext) ?? .data
-        let img = NSWorkspace.shared.icon(for: type)
+        let img = DocIcons.icon(for: ext) ?? NSWorkspace.shared.icon(for: type)
         cache[ext] = img
         return img
     }

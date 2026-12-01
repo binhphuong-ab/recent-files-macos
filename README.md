@@ -1,6 +1,6 @@
 # Recent Files (macOS)
 
-Trình quản lý tài liệu cho Mac, xếp mọi file **Markdown, PDF, Word, Excel, PowerPoint, TXT, HTML, EPUB, ZIP**
+Trình quản lý tài liệu cho Mac, xếp mọi file **Markdown, PDF, Word, Excel, PowerPoint, HTML, EPUB, ZIP**
 theo **dòng thời gian, mới nhất trước** — không tự quét ổ đĩa mà hỏi thẳng **chỉ mục Spotlight** đã có sẵn.
 
 ## Tính năng
@@ -12,7 +12,9 @@ theo **dòng thời gian, mới nhất trước** — không tự quét ổ đĩ
   - **Tạo** — lúc file được tạo trên ổ đĩa.
 
   Đây là ba mốc Spotlight có cho mọi file. "Lần cuối mở" cố ý không dùng: macOS chỉ ghi cho ~6% tài liệu.
-- **Biểu đồ hoạt động 60 ngày** ở đầu danh sách — bấm vào một cột để xem riêng ngày đó.
+- **Biểu đồ hoạt động 60 ngày** ở đầu danh sách — bấm vào một cột để xem riêng ngày đó. Trục dọc theo
+  căn bậc hai nên một ngày đột biến không đè bẹp các ngày ít file; rê chuột lên cột để xem số file của
+  ngày đó, dòng tiêu đề tóm tắt tổng số, số ngày có file và ngày nhiều nhất.
 - **Thẻ Finder**: lọc theo thẻ màu / thẻ tự đặt.
 - **Tìm trong nội dung** (nút kính lúp có chữ): tìm cả chữ bên trong PDF, Word, Excel, Markdown —
   có dấu hay không dấu đều được.
@@ -39,6 +41,9 @@ Phạm vi: thư mục người dùng (gồm iCloud Drive, Google Drive / OneDriv
 bên trong gói `.app`, và các thư mục build của code (`node_modules`, `build`, `dist`, `out`, `target`,
 `venv`, …) — sửa danh sách này trong **Cài đặt (⌘,)**.
 
+**Thư mục loại trừ:** trong Cài đặt, dán đường dẫn một thư mục (`~/esp`, `/Users/…/Local Sites`, kéo từ
+Terminal hay `file://…` đều được) rồi Enter — mọi file bên trong bị ẩn ngay; bấm ⊖ để bỏ loại trừ.
+
 Ảnh cố ý không có: trong các thư mục code có hàng trăm nghìn icon, làm truy vấn chậm đi ~7 lần.
 
 ## Build
@@ -62,6 +67,8 @@ qua các lần build), không có thì ký ad-hoc. Lưu ý: máy chỉ có Comma
 | `Store.swift` | Trạng thái app: lọc, nhóm theo thời gian, biểu đồ, thẻ, thư mục, cache |
 | `FileEntry.swift` | Mô hình file, quy tắc bỏ qua đường dẫn, định dạng ngày/dung lượng |
 | `FileKind.swift` | Nhóm định dạng (đuôi file) và mốc thời gian |
-| `ContentView.swift` | Sidebar, dòng thời gian, biểu đồ, menu chuột phải |
+| `ContentView.swift` | Sidebar, dòng thời gian, menu chuột phải |
+| `DocIcons.swift` | Icon tự vẽ cho Markdown (M↓) và PDF (nhãn đỏ) — icon hệ thống của hai loại này chỉ là tờ giấy trắng |
+| `ActivityChart.swift` | Biểu đồ hoạt động: rê chuột, bấm lọc ngày, dòng tóm tắt |
 | `DetailView.swift` | Ô xem trước Quick Look + thông tin Spotlight (MDItem) |
-| `SettingsView.swift` | Cài đặt thư mục bỏ qua |
+| `SettingsView.swift` | Cài đặt: thư mục loại trừ (dán đường dẫn), tên thư mục bỏ qua, ổ ngoài |

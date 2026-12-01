@@ -2,7 +2,7 @@ import Foundation
 
 /// Nhóm định dạng hiện ở sidebar. Nhận diện theo đuôi file (ổn định hơn UTI với Markdown).
 enum FileKind: String, CaseIterable, Identifiable, Codable {
-    case all, markdown, pdf, word, excel, powerpoint, text, html, ebook, archive
+    case all, markdown, pdf, word, excel, powerpoint, html, ebook, archive
 
     var id: String { rawValue }
 
@@ -14,7 +14,6 @@ enum FileKind: String, CaseIterable, Identifiable, Codable {
         case .word:       return "Word"
         case .excel:      return "Excel / CSV"
         case .powerpoint: return "PowerPoint"
-        case .text:       return "Văn bản"
         case .html:       return "HTML"
         case .ebook:      return "EPUB"
         case .archive:    return "Nén (ZIP…)"
@@ -29,7 +28,6 @@ enum FileKind: String, CaseIterable, Identifiable, Codable {
         case .word:       return "doc.text"
         case .excel:      return "tablecells"
         case .powerpoint: return "rectangle.on.rectangle.angled"
-        case .text:       return "doc.plaintext"
         case .html:       return "chevron.left.forwardslash.chevron.right"
         case .ebook:      return "book"
         case .archive:    return "archivebox"
@@ -41,11 +39,10 @@ enum FileKind: String, CaseIterable, Identifiable, Codable {
         case .all:        return []
         case .markdown:   return ["md", "markdown", "mdown", "mkd", "mkdn"]
         case .pdf:        return ["pdf"]
-        case .word:       return ["doc", "docx", "dotx", "rtf", "odt"]
+        case .word:       return ["doc", "docx", "dotx", "odt"]
         case .excel:      return ["xls", "xlsx", "xlsm", "csv", "tsv", "ods"]
         case .powerpoint: return ["ppt", "pptx", "odp"]
-        case .text:       return ["txt"]
-        case .html:       return ["html", "htm"]
+        case .html:       return ["html"]
         case .ebook:      return ["epub"]
         case .archive:    return ["zip", "rar", "7z", "dmg"]
         }
