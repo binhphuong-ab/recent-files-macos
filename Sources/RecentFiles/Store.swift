@@ -25,7 +25,15 @@ final class Store: ObservableObject {
     @Published var searchContent = false { didSet { scheduleContentSearch() } }
     @Published var day: Date? { didSet { refilter() } }
     @Published var tag: String? { didSet { refilter() } }
-    @Published var selection: String? { didSet { selectedInfo = selection.map(SpotlightInfo.init(path:)) ?? SpotlightInfo() } }
+    @Published var selection: String? {
+        didSet {
+            selectedInfo = selection.map(SpotlightInfo.init(path:)) ?? SpotlightInfo()
+            // Bảng Xem nhanh đang mở thì đi theo dòng đang chọn, giống Finder.
+            if quickLookURL != nil { quickLookURL = selectedEntry?.url }
+        }
+    }
+    /// Khác nil thì bảng Xem nhanh (Quick Look) đang hiện file này.
+    @Published var quickLookURL: URL?
     @Published private(set) var selectedInfo = SpotlightInfo()
 
     // Đầu ra
@@ -56,6 +64,7 @@ final class Store: ObservableObject {
 
     init() {
         loadCache()
+        installSpaceKey()
         isGathering = true
         // Spotlight lặng lẽ giấu kết quả trong Desktop/Documents/Downloads nếu app chưa được
         // macOS cho phép vào các thư mục đó — và không tự hiện hộp thoại xin quyền. Chạm thử vào
@@ -77,6 +86,30 @@ final class Store: ObservableObject {
 
     var selectedEntry: FileEntry? { selection.flatMap { byPath[$0] } }
     func entry(_ path: String) -> FileEntry? { byPath[path] }
+
+    /// Space / ⌘Y: bật tắt bảng Xem nhanh cho file đang chọn.
+    func toggleQuickLook() {
+        quickLookURL = quickLookURL == nil ? selectedEntry?.url : nil
+    }
+
+    /// Space bật tắt Xem nhanh khi bàn phím đang ở danh sách file hoặc ở chính bảng Xem nhanh.
+    /// Ở chỗ khác (ô tìm, nút bấm…) Space giữ tác dụng thường. Dùng NSEvent thay cho
+    /// `.onKeyPress` vì cái đó không bắt được khi bảng Xem nhanh đang nổi lên trước.
+    private var spaceMonitor: Any?
+    func installSpaceKey() {
+        guard spaceMonitor == nil else { return }
+        spaceMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self, event.keyCode == 49,   // phím Space
+                  event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty
+            else { return event }
+            let onList = event.window?.firstResponder is NSTableView
+            let onPanel = self.quickLookURL != nil && event.window is NSPanel
+            guard onList || onPanel, self.selection != nil || self.quickLookURL != nil else { return event }
+            self.toggleQuickLook()
+            return nil
+        }
+    }
+
     var hasFilters: Bool { day != nil || tag != nil }
 
     func clearFilters() { day = nil; tag = nil }

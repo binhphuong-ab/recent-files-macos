@@ -1,4 +1,5 @@
 import Charts
+import QuickLook
 import SwiftUI
 
 struct ContentView: View {
@@ -16,6 +17,7 @@ struct ContentView: View {
         }
         .searchable(text: $store.searchText, placement: .toolbar,
                     prompt: store.searchContent ? "Tìm trong nội dung file" : "Tìm theo tên, thư mục")
+        .quickLookPreview($store.quickLookURL)
         .toolbar {
             ToolbarItem {
                 Toggle(isOn: $store.searchContent) {

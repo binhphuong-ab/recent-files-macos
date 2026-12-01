@@ -16,6 +16,9 @@ struct RecentFilesApp: App {
                 Button("Mở") { if let e = store.selectedEntry { store.open(e) } }
                     .keyboardShortcut("o")
                     .disabled(store.selection == nil)
+                Button("Xem nhanh") { store.toggleQuickLook() }
+                    .keyboardShortcut("y")
+                    .disabled(store.selection == nil)
                 Button("Hiện trong Finder") { if let e = store.selectedEntry { store.reveal(e) } }
                     .keyboardShortcut("r")
                     .disabled(store.selection == nil)
