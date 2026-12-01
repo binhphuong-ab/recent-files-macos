@@ -9,7 +9,6 @@ struct FileEntry: Identifiable, Hashable, Codable {
     let folderDisplay: String
     let size: Int64
     let modified: Date?
-    let opened: Date?
     let added: Date?
     let created: Date?
     let tags: [String]
@@ -20,7 +19,6 @@ struct FileEntry: Identifiable, Hashable, Codable {
     func date(_ field: DateField) -> Date? {
         switch field {
         case .modified: return modified
-        case .opened:   return opened
         case .added:    return added ?? created
         case .created:  return created
         }
@@ -152,19 +150,21 @@ enum Fmt {
     static func longDate(_ d: Date?) -> String { d.map { long.string(from: $0) } ?? "—" }
     static func size(_ n: Int64) -> String { bytes.string(fromByteCount: n) }
 
-    /// Nhóm theo dòng thời gian: Hôm nay, Hôm qua, 7 ngày qua, 30 ngày qua, rồi từng tháng.
+    private static let weekday: DateFormatter = {
+        let f = DateFormatter(); f.locale = Locale(identifier: "vi_VN"); f.dateFormat = "EEEE, dd/MM"; return f
+    }()
+
+    /// Nhóm theo dòng thời gian: Hôm nay, Hôm qua, từng ngày trong tuần qua, rồi từng tháng.
     static func sections(_ items: [FileEntry], field: DateField) -> [FileSection] {
         let cal = Calendar.current
         let today = cal.startOfDay(for: Date())
         let yesterday = cal.date(byAdding: .day, value: -1, to: today)!
         let week = cal.date(byAdding: .day, value: -6, to: today)!
-        let month = cal.date(byAdding: .day, value: -29, to: today)!
         func key(_ d: Date?) -> String {
             guard let d else { return "Không rõ ngày" }
             if d >= today { return "Hôm nay" }
             if d >= yesterday { return "Hôm qua" }
-            if d >= week { return "7 ngày qua" }
-            if d >= month { return "30 ngày qua" }
+            if d >= week { return weekday.string(from: d).capitalized(with: Locale(identifier: "vi_VN")) }
             let c = cal.dateComponents([.month, .year], from: d)
             return "Tháng \(c.month!), \(c.year!)"
         }

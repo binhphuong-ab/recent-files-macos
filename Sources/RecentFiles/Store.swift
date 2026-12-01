@@ -18,12 +18,13 @@ struct Facet: Identifiable {
 final class Store: ObservableObject {
     // Đầu vào từ giao diện
     @Published var kind: FileKind = .all { didSet { refilter() } }
-    @Published var field: DateField = .modified { didSet { resort() } }
+    @Published var field: DateField = DateField(rawValue: UserDefaults.standard.string(forKey: "timeline") ?? "") ?? .modified {
+        didSet { UserDefaults.standard.set(field.rawValue, forKey: "timeline"); resort() }
+    }
     @Published var searchText = "" { didSet { refilter(); scheduleContentSearch() } }
     @Published var searchContent = false { didSet { scheduleContentSearch() } }
     @Published var day: Date? { didSet { refilter() } }
     @Published var tag: String? { didSet { refilter() } }
-    @Published var folder: String? { didSet { refilter() } }
     @Published var selection: String? { didSet { selectedInfo = selection.map(SpotlightInfo.init(path:)) ?? SpotlightInfo() } }
     @Published private(set) var selectedInfo = SpotlightInfo()
 
@@ -32,7 +33,6 @@ final class Store: ObservableObject {
     @Published private(set) var counts: [FileKind: Int] = [:]
     @Published private(set) var activity: [DayCount] = []
     @Published private(set) var tags: [Facet] = []
-    @Published private(set) var folders: [Facet] = []
     @Published private(set) var visibleCount = 0
     @Published private(set) var truncated = false
     @Published private(set) var isGathering = true
@@ -76,9 +76,9 @@ final class Store: ObservableObject {
 
     var selectedEntry: FileEntry? { selection.flatMap { byPath[$0] } }
     func entry(_ path: String) -> FileEntry? { byPath[path] }
-    var hasFilters: Bool { day != nil || tag != nil || folder != nil }
+    var hasFilters: Bool { day != nil || tag != nil }
 
-    func clearFilters() { day = nil; tag = nil; folder = nil }
+    func clearFilters() { day = nil; tag = nil }
 
     private var pathFilter: PathFilter { PathFilter(rules: excludeRules, includeVolumes: includeVolumes) }
 
@@ -137,7 +137,7 @@ final class Store: ObservableObject {
     private func refilter() {
         let f = field
         let cal = Calendar.current
-        let base = f == .opened ? entries.filter { $0.opened != nil } : entries
+        let base = entries
 
         // 1. Đếm theo định dạng (sidebar)
         var c: [FileKind: Int] = [:]
@@ -158,22 +158,16 @@ final class Store: ObservableObject {
             }
         }
 
-        // 3. Các "mặt cắt" tính trên danh sách này, trước khi áp bộ lọc ngày/thẻ/thư mục,
-        //    để biểu đồ và sidebar luôn cho thấy bức tranh chung.
+        // 3. Các "mặt cắt" tính trên danh sách này, trước khi áp bộ lọc ngày/thẻ,
+        //    để biểu đồ và danh sách thẻ luôn cho thấy bức tranh chung.
         let today = cal.startOfDay(for: Date())
         let firstDay = cal.date(byAdding: .day, value: -(activityDays - 1), to: today)!
         var perDay: [Date: Int] = [:]
         var perTag: [String: Int] = [:]
-        var perFolder: [String: (label: String, count: Int)] = [:]
-        let recentCutoff = cal.date(byAdding: .day, value: -30, to: today)!
         for e in list {
             let d = e.date(f)
             if let d, d >= firstDay { perDay[cal.startOfDay(for: d), default: 0] += 1 }
             for t in e.tags { perTag[t, default: 0] += 1 }
-            if let d, d >= recentCutoff {
-                let dir = (e.path as NSString).deletingLastPathComponent
-                perFolder[dir, default: (Self.shortFolder(e.folderDisplay), 0)].count += 1
-            }
         }
         activity = (0..<activityDays).map { i in
             let d = cal.date(byAdding: .day, value: i, to: firstDay)!
@@ -181,28 +175,18 @@ final class Store: ObservableObject {
         }
         tags = perTag.map { Facet(key: $0.key, label: $0.key, count: $0.value) }
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0.label < $1.label }
-        folders = perFolder.map { Facet(key: $0.key, label: $0.value.label, count: $0.value.count) }
-            .sorted { $0.count > $1.count }
-            .prefix(8).map { $0 }
 
-        // 4. Bộ lọc ngày / thẻ / thư mục
+        // 4. Bộ lọc ngày / thẻ
         if let day {
             let next = cal.date(byAdding: .day, value: 1, to: day)!
             list = list.filter { guard let d = $0.date(f) else { return false }; return d >= day && d < next }
         }
         if let tag { list = list.filter { $0.tags.contains(tag) } }
-        if let folder { list = list.filter { ($0.path as NSString).deletingLastPathComponent == folder } }
 
         visibleCount = list.count
         truncated = list.count > displayLimit
         if truncated { list = Array(list.prefix(displayLimit)) }
         sections = Fmt.sections(list, field: f)
-    }
-
-    /// "~/Code/MDReader/Web" → "MDReader/Web": hai cấp cuối là đủ nhận ra.
-    static func shortFolder(_ display: String) -> String {
-        let parts = display.split(separator: "/")
-        return parts.count <= 2 ? display : parts.suffix(2).joined(separator: "/")
     }
 
     // MARK: - Tìm trong nội dung (Spotlight full-text)
@@ -240,6 +224,7 @@ final class Store: ObservableObject {
     func open(_ e: FileEntry, with app: URL) {
         NSWorkspace.shared.open([e.url], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
     }
+
 
     func reveal(_ e: FileEntry) { NSWorkspace.shared.activateFileViewerSelecting([e.url]) }
 

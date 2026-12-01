@@ -43,13 +43,12 @@ final class SpotlightQuery: NSObject {
     @objc private func didFinish(_ n: Notification) { finished = true; collect() }
     @objc private func didUpdate(_ n: Notification) { if finished { collect() } }
 
-    private static let lastUsedKey = "kMDItemLastUsedDate"
     private static let dateAddedKey = "kMDItemDateAdded"
     private static let tagsKey = "kMDItemUserTags"
     private static let attributes = [
         NSMetadataItemFSNameKey, NSMetadataItemFSSizeKey,
         NSMetadataItemFSContentChangeDateKey, NSMetadataItemFSCreationDateKey,
-        lastUsedKey, dateAddedKey, tagsKey,
+        dateAddedKey, tagsKey,
     ]
 
     private func collect() {
@@ -76,7 +75,6 @@ final class SpotlightQuery: NSObject {
                 folderDisplay: filter.folderDisplay(path),
                 size: (v(NSMetadataItemFSSizeKey) as? NSNumber)?.int64Value ?? 0,
                 modified: v(NSMetadataItemFSContentChangeDateKey) as? Date,
-                opened: v(Self.lastUsedKey) as? Date,
                 added: v(Self.dateAddedKey) as? Date,
                 created: v(NSMetadataItemFSCreationDateKey) as? Date,
                 tags: (v(Self.tagsKey) as? [String]) ?? []))

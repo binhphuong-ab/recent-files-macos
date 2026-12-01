@@ -68,16 +68,24 @@ enum FileKind: String, CaseIterable, Identifiable, Codable {
     static var allExtensions: [String] { concrete.flatMap(\.extensions) }
 }
 
-/// Mốc thời gian dùng để xếp dòng thời gian.
+/// Các dòng thời gian — ba mốc Spotlight có cho 100% file (đo trên 23k tài liệu).
+/// Không dùng "lần cuối mở": macOS chỉ ghi cho ~6% file. Không dùng ngày tạo ghi bên trong
+/// tài liệu (kMDItemContentCreationDate): luôn trùng ngày tạo file.
 enum DateField: String, CaseIterable, Identifiable {
-    case modified, opened, added, created
+    case modified, added, created
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .modified: return "Sửa đổi"
-        case .opened:   return "Mở gần đây"
-        case .added:    return "Ngày thêm"
-        case .created:  return "Ngày tạo"
+        case .modified: return "Sửa"
+        case .added:    return "Đến máy"
+        case .created:  return "Tạo"
+        }
+    }
+    var help: String {
+        switch self {
+        case .modified: return "Lần cuối nội dung file thay đổi"
+        case .added:    return "Lúc file đến thư mục hiện tại: tải về, nhận qua Zalo, chép vào…"
+        case .created:  return "Lúc file được tạo trên ổ đĩa"
         }
     }
 }

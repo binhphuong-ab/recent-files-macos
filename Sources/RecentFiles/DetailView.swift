@@ -60,9 +60,9 @@ private struct Header: View {
 
             // Thông tin lấy từ chỉ mục Spotlight — những thứ Finder ít khi bày ra.
             Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 3) {
-                row("Sửa đổi", Fmt.longDate(entry.modified))
-                if let o = entry.opened { row("Mở lần cuối", Fmt.longDate(o)) }
-                if let a = entry.added { row("Có trên máy", Fmt.longDate(a)) }
+                row("Sửa", Fmt.longDate(entry.modified))
+                row("Đến máy", Fmt.longDate(entry.added))
+                row("Tạo", Fmt.longDate(entry.created))
                 row("Dung lượng", Fmt.size(entry.size) + (info.pages.map { " · \($0) trang" } ?? ""))
                 if !info.authors.isEmpty { row("Tác giả", info.authors.joined(separator: ", ")) }
                 if let src = info.whereFrom {

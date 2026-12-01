@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build "Recent Files.app" (bản macOS) từ Swift package. Chỉ Apple Silicon (arm64).
 #   ./build.sh               build + cài vào /Applications
-#   ./build.sh --no-install  chỉ build (./Recent Files.app)
+#   ./build.sh --no-install  chỉ build (build.noindex/Recent Files.app)
 #
 # Ký bằng chứng chỉ tự tạo "MiniDict Local Signing" (nếu có) để macOS nhớ quyền truy cập
 # Desktop/Documents/Downloads qua các lần build; không có thì ký ad-hoc.
@@ -10,7 +10,11 @@ cd "$(dirname "$0")"
 APP_NAME="Recent Files"
 EXEC_NAME="RecentFiles"
 BUNDLE_ID="com.binhphuong-ab.recentfiles.mac"
-BUNDLE="$APP_NAME.app"
+# Mọi thứ build ra nằm trong build.noindex/: Spotlight bỏ qua thư mục có đuôi .noindex, nên
+# bản tạm không hiện thành app thứ hai cạnh bản trong /Applications khi tìm bằng ⌘Space.
+OUT="build.noindex"
+BUNDLE_NAME="$APP_NAME.app"
+BUNDLE="$OUT/$BUNDLE_NAME"
 VERSION="1.0.0"
 SIGN_ID="${SIGN_ID:-MiniDict Local Signing}"
 
@@ -20,15 +24,15 @@ BIN="$(swift build -c release --arch arm64 --show-bin-path)/$EXEC_NAME"
 [ -x "$BIN" ] || { echo "build failed"; exit 1; }
 
 echo "==> icon"
-rm -rf build/AppIcon.iconset && mkdir -p build
-swift tools/make-icon.swift build/AppIcon.iconset
-iconutil -c icns build/AppIcon.iconset -o build/AppIcon.icns
+rm -rf "$OUT/AppIcon.iconset" && mkdir -p "$OUT"
+swift tools/make-icon.swift "$OUT/AppIcon.iconset"
+iconutil -c icns "$OUT/AppIcon.iconset" -o "$OUT/AppIcon.icns"
 
 echo "==> bundle"
 rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources"
 cp "$BIN" "$BUNDLE/Contents/MacOS/$EXEC_NAME"
-cp build/AppIcon.icns "$BUNDLE/Contents/Resources/AppIcon.icns"
+cp "$OUT/AppIcon.icns" "$BUNDLE/Contents/Resources/AppIcon.icns"
 
 cat > "$BUNDLE/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -66,8 +70,8 @@ echo "==> built $BUNDLE"
 
 if [[ "${1:-}" != "--no-install" ]]; then
     osascript -e "quit app \"$APP_NAME\"" 2>/dev/null || true
-    rm -rf "/Applications/$BUNDLE"
+    rm -rf "/Applications/$BUNDLE_NAME"
     cp -R "$BUNDLE" /Applications/
-    /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "/Applications/$BUNDLE"
-    echo "==> installed /Applications/$BUNDLE"
+    /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "/Applications/$BUNDLE_NAME"
+    echo "==> installed /Applications/$BUNDLE_NAME"
 fi

@@ -5,10 +5,14 @@ theo **dòng thời gian, mới nhất trước** — không tự quét ổ đĩ
 
 ## Tính năng
 
-- **Dòng thời gian** chia nhóm Hôm nay · Hôm qua · 7 ngày qua · 30 ngày qua · từng tháng. Xếp theo
-  *Sửa đổi*, *Mở gần đây*, *Ngày thêm* (ngày file có trên máy, ví dụ lúc tải về) hoặc *Ngày tạo*.
+- **Dòng thời gian** chia nhóm Hôm nay · Hôm qua · từng ngày trong tuần qua · từng tháng, theo một
+  trong ba mốc (nút trên thanh công cụ):
+  - **Sửa** — lần cuối nội dung file thay đổi;
+  - **Đến máy** — lúc file đến thư mục hiện tại (tải về, nhận qua Zalo, chép vào);
+  - **Tạo** — lúc file được tạo trên ổ đĩa.
+
+  Đây là ba mốc Spotlight có cho mọi file. "Lần cuối mở" cố ý không dùng: macOS chỉ ghi cho ~6% tài liệu.
 - **Biểu đồ hoạt động 60 ngày** ở đầu danh sách — bấm vào một cột để xem riêng ngày đó.
-- **Đang làm việc ở**: 8 thư mục có nhiều file thay đổi nhất trong 30 ngày, bấm để lọc.
 - **Thẻ Finder**: lọc theo thẻ màu / thẻ tự đặt.
 - **Tìm trong nội dung** (nút kính lúp có chữ): tìm cả chữ bên trong PDF, Word, Excel, Markdown —
   có dấu hay không dấu đều được.
@@ -39,7 +43,7 @@ Không cần Xcode, chỉ cần Command Line Tools:
 
 ```bash
 ./build.sh              # build + cài vào /Applications
-./build.sh --no-install # chỉ build ./Recent Files.app
+./build.sh --no-install # chỉ build build.noindex/Recent Files.app
 ```
 
 Ký bằng chứng chỉ tự tạo "MiniDict Local Signing" nếu có (để macOS nhớ quyền Desktop/Documents/Downloads

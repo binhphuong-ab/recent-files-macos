@@ -23,12 +23,14 @@ struct ContentView: View {
                 }
                 .help("Tìm cả chữ bên trong PDF, Word, Excel, Markdown… (dùng chỉ mục Spotlight)")
             }
-            ToolbarItem {
-                Picker("Xếp theo", selection: $store.field) {
-                    ForEach(DateField.allCases) { Text($0.title).tag($0) }
+            ToolbarItem(placement: .navigation) {
+                Picker("Dòng thời gian", selection: $store.field) {
+                    ForEach(DateField.allCases) { f in
+                        Text(f.title).tag(f).help(f.help)
+                    }
                 }
-                .pickerStyle(.menu)
-                .help("Mốc thời gian của dòng thời gian")
+                .pickerStyle(.segmented)
+                .help(store.field.help)
             }
         }
     }
@@ -46,16 +48,6 @@ struct Sidebar: View {
                     Label(k.title, systemImage: k.symbol)
                         .badge(store.counts[k] ?? 0)
                         .tag(k)
-                }
-            }
-            if !store.folders.isEmpty {
-                Section("Đang làm việc ở (30 ngày)") {
-                    ForEach(store.folders) { f in
-                        facetRow(f, symbol: "folder", isOn: store.folder == f.key) {
-                            store.folder = store.folder == f.key ? nil : f.key
-                        }
-                        .help(f.key)
-                    }
                 }
             }
             if !store.tags.isEmpty {
@@ -227,10 +219,6 @@ struct FileMenu: View {
         Divider()
         Button("Hiện trong Finder") { store.reveal(entry) }
         Button("Sao chép đường dẫn") { store.copyPath(entry) }
-        Divider()
-        Button("Chỉ xem thư mục này") {
-            store.folder = (entry.path as NSString).deletingLastPathComponent
-        }
     }
 }
 
@@ -265,7 +253,7 @@ struct ActivityChart: View {
                     }
             }
         }
-        .help("Số file theo ngày (60 ngày). Bấm vào một cột để xem riêng ngày đó, bấm lại để bỏ.")
+        .help("Số file theo ngày (60 ngày) của dòng thời gian đang chọn. Bấm vào một cột để xem riêng ngày đó, bấm lại để bỏ.")
     }
 
     private func barColor(_ day: Date) -> Color {
@@ -283,9 +271,6 @@ struct FilterChips: View {
                 HStack(spacing: 6) {
                     if let d = store.day {
                         chip("calendar", d.formatted(.dateTime.weekday(.wide).day().month().year())) { store.day = nil }
-                    }
-                    if let f = store.folder {
-                        chip("folder", PathFilter(rules: "", includeVolumes: true).folderDisplay(f + "/x")) { store.folder = nil }
                     }
                     if let t = store.tag {
                         chip("tag", t) { store.tag = nil }
