@@ -1,0 +1,34 @@
+import SwiftUI
+
+@main
+struct RecentFilesApp: App {
+    @StateObject private var store = Store()
+
+    var body: some Scene {
+        Window("Recent Files", id: "main") {
+            ContentView()
+                .environmentObject(store)
+                .frame(minWidth: 1000, minHeight: 560)
+        }
+        .commands {
+            CommandGroup(replacing: .newItem) {}
+            CommandMenu("File") {
+                Button("Mở") { if let e = store.selectedEntry { store.open(e) } }
+                    .keyboardShortcut("o")
+                    .disabled(store.selection == nil)
+                Button("Hiện trong Finder") { if let e = store.selectedEntry { store.reveal(e) } }
+                    .keyboardShortcut("r")
+                    .disabled(store.selection == nil)
+                Button("Sao chép đường dẫn") { if let e = store.selectedEntry { store.copyPath(e) } }
+                    .keyboardShortcut("c", modifiers: [.command, .option])
+                    .disabled(store.selection == nil)
+                Divider()
+                Button("Bỏ mọi bộ lọc") { store.clearFilters() }
+                    .keyboardShortcut(.escape, modifiers: [.command])
+            }
+        }
+        Settings {
+            SettingsView().environmentObject(store)
+        }
+    }
+}

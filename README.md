@@ -1,0 +1,59 @@
+# Recent Files (macOS)
+
+Trình quản lý tài liệu cho Mac, xếp mọi file **Markdown, PDF, Word, Excel, PowerPoint, TXT, HTML, EPUB, ZIP**
+theo **dòng thời gian, mới nhất trước** — không tự quét ổ đĩa mà hỏi thẳng **chỉ mục Spotlight** đã có sẵn.
+
+## Tính năng
+
+- **Dòng thời gian** chia nhóm Hôm nay · Hôm qua · 7 ngày qua · 30 ngày qua · từng tháng. Xếp theo
+  *Sửa đổi*, *Mở gần đây*, *Ngày thêm* (ngày file có trên máy, ví dụ lúc tải về) hoặc *Ngày tạo*.
+- **Biểu đồ hoạt động 60 ngày** ở đầu danh sách — bấm vào một cột để xem riêng ngày đó.
+- **Đang làm việc ở**: 8 thư mục có nhiều file thay đổi nhất trong 30 ngày, bấm để lọc.
+- **Thẻ Finder**: lọc theo thẻ màu / thẻ tự đặt.
+- **Tìm trong nội dung** (nút kính lúp có chữ): tìm cả chữ bên trong PDF, Word, Excel, Markdown —
+  có dấu hay không dấu đều được.
+- **Xem trước Quick Look** ở cột phải (cùng bộ máy với phím Space của Finder), kèm thông tin Spotlight
+  mà Finder ít bày ra: **tải về từ trang nào**, số trang, tác giả, tiêu đề tài liệu.
+- Nhấp đúp / ⌘O mở bằng app mặc định · chuột phải → *Mở bằng…* · ⌘R hiện trong Finder ·
+  ⌥⌘C sao chép đường dẫn · **kéo file ra** để đính kèm vào mail, Zalo, trình duyệt.
+- Tự cập nhật khi file được tạo / sửa / xoá; mở app là có danh sách ngay nhờ bộ nhớ đệm
+  (`~/Library/Caches/com.binhphuong-ab.recentfiles.mac/`).
+
+## Vì sao dùng Spotlight
+
+Thứ "chạy liên tục" phía sau Finder thực ra là Spotlight (`mds`, `mds_stores`, `mdworker`): mỗi khi
+một file được ghi, nó đọc tên, ngày, và cả chữ bên trong file vào một chỉ mục. Finder chỉ là một
+khách hàng của chỉ mục đó. App này cũng vậy — dùng `NSMetadataQuery` (tương đương lệnh `mdfind`),
+nên không tốn thêm CPU/ổ đĩa để quét, và tìm được nội dung file mà không cần tự mở từng file.
+
+Phạm vi: thư mục người dùng (gồm iCloud Drive, Google Drive / OneDrive / Dropbox trong
+`~/Library/CloudStorage`) và ổ ngoài trong `/Volumes`. Bỏ qua file ẩn, phần còn lại của `~/Library`,
+bên trong gói `.app`, và các thư mục build của code (`node_modules`, `build`, `dist`, `out`, `target`,
+`venv`, …) — sửa danh sách này trong **Cài đặt (⌘,)**.
+
+Ảnh cố ý không có: trong các thư mục code có hàng trăm nghìn icon, làm truy vấn chậm đi ~7 lần.
+
+## Build
+
+Không cần Xcode, chỉ cần Command Line Tools:
+
+```bash
+./build.sh              # build + cài vào /Applications
+./build.sh --no-install # chỉ build ./Recent Files.app
+```
+
+Ký bằng chứng chỉ tự tạo "MiniDict Local Signing" nếu có (để macOS nhớ quyền Desktop/Documents/Downloads
+qua các lần build), không có thì ký ad-hoc. Lưu ý: máy chỉ có Command Line Tools nên **không dùng
+được `@State`** (macro SwiftUI) — trạng thái của view nằm trong `ObservableObject`.
+
+## Cấu trúc
+
+| File | Vai trò |
+|---|---|
+| `SpotlightQuery.swift` | Bọc `NSMetadataQuery`, chạy trên hàng đợi nền, dựng câu truy vấn kiểu `mdfind` |
+| `Store.swift` | Trạng thái app: lọc, nhóm theo thời gian, biểu đồ, thẻ, thư mục, cache |
+| `FileEntry.swift` | Mô hình file, quy tắc bỏ qua đường dẫn, định dạng ngày/dung lượng |
+| `FileKind.swift` | Nhóm định dạng (đuôi file) và mốc thời gian |
+| `ContentView.swift` | Sidebar, dòng thời gian, biểu đồ, menu chuột phải |
+| `DetailView.swift` | Ô xem trước Quick Look + thông tin Spotlight (MDItem) |
+| `SettingsView.swift` | Cài đặt thư mục bỏ qua |
