@@ -27,7 +27,7 @@ struct ActivityChart: View {
 
     private var header: some View {
         HStack(spacing: 6) {
-            // Rê chuột thì nhãn hiện ngay trên cột (xem `callout`); dòng này chỉ đổi khi đã
+            // Rê chuột thì số file và ngày hiện ngay tại cột; dòng này chỉ đổi khi đã
             // bấm chọn một ngày.
             if let d = store.day {
                 Text(Self.dayTitle(d))
@@ -48,30 +48,6 @@ struct ActivityChart: View {
         }
         .font(.caption)
         .lineLimit(1)
-    }
-
-    /// Nhãn nổi ngay trên cột đang rê chuột: thứ, ngày và số file.
-    private func callout(_ d: Date) -> some View {
-        HStack(spacing: 5) {
-            Text(Self.dayTitle(d)).fontWeight(.semibold)
-            Text(Self.files(count(on: d)))
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-        }
-        .font(.caption)
-        .lineLimit(1)
-        .fixedSize()
-        .padding(.horizontal, 7)
-        .padding(.vertical, 3)
-        .background(
-            RoundedRectangle(cornerRadius: 5, style: .continuous)
-                .fill(Color(nsColor: .controlBackgroundColor))
-                .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 5, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.15), lineWidth: 0.5)
-        )
     }
 
     // MARK: Biểu đồ
@@ -102,26 +78,48 @@ struct ActivityChart: View {
                 .foregroundStyle(barStyle(d.day))
                 .cornerRadius(2)
             }
-            // Điểm vô hình ở đỉnh cột đang rê chuột — chỉ để gắn nhãn nổi lên trên. Charts tự
-            // đẩy nhãn vào trong khung khi sát mép trái/phải hoặc cột quá cao.
+            // Rê chuột: số file ngay trên đỉnh cột, ngày ngay dưới chân cột (đè lên nhãn trục).
+            // Hai điểm vô hình chỉ để gắn nhãn; Charts tự đẩy nhãn vào trong khi sát mép.
             if let h = hover.day {
                 PointMark(x: .value("Ngày", h, unit: .day), y: .value("File", count(on: h)))
                     .symbolSize(0)
-                    .annotation(position: .top, spacing: 4,
+                    .annotation(position: .top, spacing: 3,
                                 overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
-                        callout(h)
+                        // Cùng cỡ chữ và màu với nhãn ngày trên trục cho hài hoà.
+                        Text(count(on: h).formatted())
+                            .font(.system(size: 9))
+                            .foregroundStyle(Self.labelColor)
+                            .monospacedDigit()
+                    }
+                PointMark(x: .value("Ngày", h, unit: .day), y: .value("File", 0))
+                    .symbolSize(0)
+                    .annotation(position: .bottom, spacing: 2,
+                                overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                        Text(Self.short(h))
+                            .font(.system(size: 9))
+                            .foregroundStyle(Self.labelColor)
+                            .monospacedDigit()
                     }
             }
         }
-        // Chừa khoảng trống phía trên cột cao nhất để nhãn nổi không đè lên cột.
-        .chartYScale(domain: 0...Double(max(peak?.count ?? 1, 1)) * 1.8, type: .squareRoot)
+        // Chừa khoảng trống phía trên cột cao nhất cho con số khi rê chuột.
+        .chartYScale(domain: 0...Double(max(peak?.count ?? 1, 1)) * 1.45, type: .squareRoot)
         .chartYAxis(.hidden)
         .chartXAxis {
-            AxisMarks(values: .stride(by: .day, count: 7)) { _ in
+            // Đường chia tuần: đặt ở 0 giờ thứ Hai — tức ranh giới giữa cột Chủ nhật và thứ Hai.
+            AxisMarks(values: axisDays.map { $0.addingTimeInterval(-12 * 3600) }) { _ in
                 AxisGridLine().foregroundStyle(Color.secondary.opacity(0.12))
-                AxisValueLabel(format: .dateTime.day().month(.defaultDigits), centered: false)
-                    .font(.system(size: 9))
-                    .foregroundStyle(.secondary)
+            }
+            // Nhãn ngày đặt đúng giữa cột (mốc lúc 12 giờ trưa, căn giữa chữ), mỗi thứ Hai một nhãn.
+            AxisMarks(values: axisDays) { v in
+                AxisValueLabel(anchor: .top) {
+                    // Ngày đang rê chuột đã có nhãn riêng ngay chỗ này — ẩn nhãn trục cho khỏi chồng.
+                    if let d = v.as(Date.self), Calendar.current.startOfDay(for: d) != hover.day {
+                        Text(Self.short(d))
+                    }
+                }
+                .font(.system(size: 9))
+                .foregroundStyle(Self.labelColor)
             }
         }
         .chartOverlay { proxy in
@@ -164,6 +162,13 @@ struct ActivityChart: View {
         return d
     }
 
+    /// Các thứ Hai trong kỳ, lấy mốc 12 giờ trưa để nhãn nằm giữa cột của ngày đó.
+    private var axisDays: [Date] {
+        store.activity.map(\.day)
+            .filter { Calendar.current.component(.weekday, from: $0) == 2 }
+            .map { $0.addingTimeInterval(12 * 3600) }
+    }
+
     // MARK: Số liệu
 
     private func count(on day: Date) -> Int {
@@ -188,6 +193,9 @@ struct ActivityChart: View {
         let s = dayFormatter.string(from: d)
         return s.prefix(1).uppercased() + s.dropFirst()
     }
+    /// Màu chung cho nhãn ngày trên trục và hai nhãn khi rê chuột: xanh nhấn, dịu.
+    static let labelColor = Color.accentColor.opacity(0.6)
+
     private static func short(_ d: Date) -> String {
         d.formatted(.dateTime.day().month(.defaultDigits))
     }
