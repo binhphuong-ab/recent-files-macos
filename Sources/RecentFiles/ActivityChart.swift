@@ -35,6 +35,16 @@ struct ActivityChart: View {
                 Text(Self.files(count(on: d)))
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
+                // Bỏ chọn ngay tại đây — không cần thêm nhãn lọc bên dưới biểu đồ.
+                Button {
+                    store.day = nil
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(.secondary)
+                .help("Bỏ chọn ngày (⌘Esc)")
+                .accessibilityLabel("Bỏ chọn ngày")
             } else {
                 Text("\(store.activityDays) ngày qua")
                     .fontWeight(.semibold)

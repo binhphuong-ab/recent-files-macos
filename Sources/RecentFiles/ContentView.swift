@@ -249,13 +249,11 @@ struct FileMenu: View {
 struct FilterChips: View {
     @EnvironmentObject var store: Store
 
+    // Ngày đang chọn đã hiện ở dòng tiêu đề biểu đồ (kèm nút bỏ chọn) — ở đây chỉ còn thẻ.
     var body: some View {
-        if store.hasFilters {
+        if store.tag != nil {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
-                    if let d = store.day {
-                        chip("calendar", ActivityChart.dayTitle(d)) { store.day = nil }
-                    }
                     if let t = store.tag {
                         chip("tag", t) { store.tag = nil }
                     }
