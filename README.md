@@ -12,7 +12,7 @@ theo **dòng thời gian, mới nhất trước** — không tự quét ổ đĩ
   - **Tạo** — lúc file được tạo trên ổ đĩa.
 
   Đây là ba mốc Spotlight có cho mọi file. "Lần cuối mở" cố ý không dùng: macOS chỉ ghi cho ~6% tài liệu.
-- **Biểu đồ hoạt động 60 ngày** ở đầu danh sách — bấm vào một cột để xem riêng ngày đó. Trục dọc theo
+- **Biểu đồ hoạt động 30 ngày** ở đầu danh sách — bấm vào một cột để xem riêng ngày đó. Trục dọc theo
   căn bậc hai nên một ngày đột biến không đè bẹp các ngày ít file; rê chuột lên cột để xem số file của
   ngày đó, dòng tiêu đề tóm tắt tổng số, số ngày có file và ngày nhiều nhất.
 - **Thẻ Finder**: lọc theo thẻ màu / thẻ tự đặt.

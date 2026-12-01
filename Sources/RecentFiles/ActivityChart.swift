@@ -6,7 +6,7 @@ final class ChartHover: ObservableObject {
     @Published var day: Date?
 }
 
-/// Biểu đồ số file theo ngày (60 ngày) của dòng thời gian đang chọn.
+/// Biểu đồ số file theo ngày (30 ngày) của dòng thời gian đang chọn.
 ///
 /// - Trục dọc theo căn bậc hai: một ngày đột biến (vài trăm file) không đè bẹp các ngày
 ///   chỉ có vài file, ngày nào có file cũng thấy cột.
@@ -19,7 +19,7 @@ struct ActivityChart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             header
-            chart.frame(height: 84)
+            chart.frame(height: 104)
         }
     }
 
@@ -27,7 +27,9 @@ struct ActivityChart: View {
 
     private var header: some View {
         HStack(spacing: 6) {
-            if let d = hover.day ?? store.day {
+            // Rê chuột thì nhãn hiện ngay trên cột (xem `callout`); dòng này chỉ đổi khi đã
+            // bấm chọn một ngày.
+            if let d = store.day {
                 Text(Self.dayTitle(d))
                     .fontWeight(.semibold)
                 Text(Self.files(count(on: d)))
@@ -46,7 +48,30 @@ struct ActivityChart: View {
         }
         .font(.caption)
         .lineLimit(1)
-        .animation(nil, value: hover.day)
+    }
+
+    /// Nhãn nổi ngay trên cột đang rê chuột: thứ, ngày và số file.
+    private func callout(_ d: Date) -> some View {
+        HStack(spacing: 5) {
+            Text(Self.dayTitle(d)).fontWeight(.semibold)
+            Text(Self.files(count(on: d)))
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+        }
+        .font(.caption)
+        .lineLimit(1)
+        .fixedSize()
+        .padding(.horizontal, 7)
+        .padding(.vertical, 3)
+        .background(
+            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                .fill(Color(nsColor: .controlBackgroundColor))
+                .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.15), lineWidth: 0.5)
+        )
     }
 
     // MARK: Biểu đồ
@@ -77,8 +102,19 @@ struct ActivityChart: View {
                 .foregroundStyle(barStyle(d.day))
                 .cornerRadius(2)
             }
+            // Điểm vô hình ở đỉnh cột đang rê chuột — chỉ để gắn nhãn nổi lên trên. Charts tự
+            // đẩy nhãn vào trong khung khi sát mép trái/phải hoặc cột quá cao.
+            if let h = hover.day {
+                PointMark(x: .value("Ngày", h, unit: .day), y: .value("File", count(on: h)))
+                    .symbolSize(0)
+                    .annotation(position: .top, spacing: 4,
+                                overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
+                        callout(h)
+                    }
+            }
         }
-        .chartYScale(type: .squareRoot)
+        // Chừa khoảng trống phía trên cột cao nhất để nhãn nổi không đè lên cột.
+        .chartYScale(domain: 0...Double(max(peak?.count ?? 1, 1)) * 1.8, type: .squareRoot)
         .chartYAxis(.hidden)
         .chartXAxis {
             AxisMarks(values: .stride(by: .day, count: 7)) { _ in
@@ -117,7 +153,7 @@ struct ActivityChart: View {
         return store.day == nil ? .accentColor.opacity(0.8) : .secondary.opacity(0.3)
     }
 
-    /// Ngày tương ứng với vị trí chuột; nil nếu nằm ngoài 60 ngày.
+    /// Ngày tương ứng với vị trí chuột; nil nếu nằm ngoài 30 ngày.
     private func day(at p: CGPoint, proxy: ChartProxy, geo: GeometryProxy) -> Date? {
         guard let plot = proxy.plotFrame else { return nil }
         let x = p.x - geo[plot].origin.x

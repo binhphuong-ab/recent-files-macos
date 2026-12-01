@@ -54,7 +54,7 @@ final class Store: ObservableObject {
     /// SwiftUI List chậm dần khi quá nhiều dòng; dòng thời gian thì vài nghìn file mới nhất là đủ,
     /// muốn file cũ hơn thì gõ tìm hoặc bấm vào một ngày trên biểu đồ.
     let displayLimit = 3000
-    let activityDays = 60
+    let activityDays = 30
 
     private var entries: [FileEntry] = []          // toàn bộ, đã xếp theo `field`
     private var byPath: [String: FileEntry] = [:]
