@@ -146,12 +146,14 @@ struct ActivityChart: View {
                     }
                     .onTapGesture { p in
                         guard let d = day(at: p, proxy: proxy, geo: geo) else { return }
-                        withAnimation(.easeOut(duration: 0.15)) {
-                            store.day = store.day == d ? nil : d
-                        }
+                        // Không bọc withAnimation: sẽ kéo cả danh sách vào diễn hoạt từng dòng.
+                        // Hiệu ứng nằm riêng ở biểu đồ (.animation bên dưới) và ở danh sách (mờ chéo).
+                        store.day = store.day == d ? nil : d
                     }
             }
         }
+        // Màu cột và dải chọn chuyển mượt khi chọn / bỏ chọn ngày.
+        .animation(.easeOut(duration: 0.2), value: store.day)
         .help("Bấm một cột để xem riêng ngày đó, bấm lại để bỏ.")
     }
 

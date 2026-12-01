@@ -109,11 +109,19 @@ struct Timeline: View {
                 .padding(.bottom, 4)
             FilterChips()
             Divider()
-            if store.sections.isEmpty {
-                emptyState
-            } else {
-                fileList
+            // Đổi bộ lọc: danh sách mới thay danh sách cũ bằng một lần mờ chéo ngắn (và cuộn về
+            // đầu), thay vì diễn hoạt thêm/bớt từng dòng — vốn rất nặng khi có hàng nghìn dòng.
+            ZStack {
+                if store.sections.isEmpty {
+                    emptyState
+                        .transition(.opacity)
+                } else {
+                    fileList
+                        .id(store.listKey)
+                        .transition(.opacity)
+                }
             }
+            .animation(.easeInOut(duration: 0.18), value: store.listKey)
         }
         .navigationTitle(store.kind.title)
         .navigationSubtitle(subtitle)

@@ -114,6 +114,13 @@ final class Store: ObservableObject {
         }
     }
 
+    /// Đổi khi bộ lọc (định dạng, ngày, thẻ, dòng thời gian) đổi — danh sách dùng làm `.id` để
+    /// thay cả khối bằng hiệu ứng mờ chéo, thay vì diễn hoạt thêm/bớt từng dòng (tới 3.000
+    /// dòng → giật).
+    var listKey: String {
+        "\(kind.rawValue)|\(day?.timeIntervalSince1970 ?? 0)|\(tag ?? "")|\(field.rawValue)"
+    }
+
     var hasFilters: Bool { day != nil || tag != nil }
 
     func clearFilters() { day = nil; tag = nil }
