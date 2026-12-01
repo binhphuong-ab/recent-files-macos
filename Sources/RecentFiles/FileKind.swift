@@ -43,7 +43,7 @@ enum FileKind: String, CaseIterable, Identifiable, Codable {
         case .pdf:        return ["pdf"]
         case .word:       return ["doc", "docx", "dotx", "rtf", "odt", "pages"]
         case .excel:      return ["xls", "xlsx", "xlsm", "csv", "tsv", "numbers", "ods"]
-        case .powerpoint: return ["ppt", "pptx", "key", "odp"]
+        case .powerpoint: return ["ppt", "pptx", "odp"]
         case .text:       return ["txt"]
         case .html:       return ["html", "htm"]
         case .ebook:      return ["epub"]
