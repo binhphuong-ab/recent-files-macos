@@ -198,44 +198,6 @@ struct FileRow: View {
     }
 }
 
-/// Các nút hiện ngay trên dòng đang chọn — khỏi phải chuột phải.
-struct RowActions: View {
-    @EnvironmentObject var store: Store
-    let entry: FileEntry
-
-    var body: some View {
-        HStack(spacing: 2) {
-            iconButton("arrow.up.forward.app", "Mở (⌘O hoặc nhấp đúp)") { store.open(entry) }
-            Menu {
-                OpenWithItems(entry: entry)
-            } label: {
-                Image(systemName: "square.grid.2x2")
-            }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .frame(width: 26, height: 24)
-            .help("Mở bằng…")
-            iconButton("folder", "Hiện trong Finder (⌘R)") { store.reveal(entry) }
-            iconButton(store.copiedPath == entry.path ? "checkmark" : "doc.on.doc",
-                       store.copiedPath == entry.path ? "Đã sao chép" : "Sao chép đường dẫn (⌥⌘C)") {
-                store.copyPath(entry)
-            }
-        }
-        .font(.system(size: 13))
-    }
-
-    private func iconButton(_ symbol: String, _ help: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .frame(width: 26, height: 24)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.borderless)
-        .help(help)
-    }
-}
-
 /// Danh sách app mở được file — dùng cho nút "Mở bằng" và menu chuột phải.
 struct OpenWithItems: View {
     @EnvironmentObject var store: Store
@@ -247,7 +209,7 @@ struct OpenWithItems: View {
                 store.open(entry, with: app)
             } label: {
                 Label {
-                    Text(FileManager.default.displayName(atPath: app.path))
+                    Text(AppLabel.name(app))
                 } icon: {
                     Image(nsImage: NSWorkspace.shared.icon(forFile: app.path))
                 }
