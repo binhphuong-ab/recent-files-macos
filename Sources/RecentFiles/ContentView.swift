@@ -118,7 +118,7 @@ struct Timeline: View {
             ForEach(store.sections) { section in
                 Section {
                     ForEach(section.items) { e in
-                        FileRow(entry: e, field: store.field)
+                        FileRow(entry: e, field: store.field, isSelected: store.selection == e.path)
                             .tag(e.path)
                             .draggable(e.url)
                     }
@@ -167,6 +167,7 @@ struct Timeline: View {
 struct FileRow: View {
     let entry: FileEntry
     let field: DateField
+    var isSelected = false
 
     var body: some View {
         HStack(spacing: 10) {
@@ -187,12 +188,71 @@ struct FileRow: View {
                     .truncationMode(.head)
             }
             Spacer(minLength: 8)
+            if isSelected { RowActions(entry: entry) }
             VStack(alignment: .trailing, spacing: 2) {
                 Text(Fmt.date(entry.date(field))).font(.caption).monospacedDigit()
                 Text(Fmt.size(entry.size)).font(.caption2).foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 2)
+    }
+}
+
+/// Các nút hiện ngay trên dòng đang chọn — khỏi phải chuột phải.
+struct RowActions: View {
+    @EnvironmentObject var store: Store
+    let entry: FileEntry
+
+    var body: some View {
+        HStack(spacing: 2) {
+            iconButton("arrow.up.forward.app", "Mở (⌘O hoặc nhấp đúp)") { store.open(entry) }
+            Menu {
+                OpenWithItems(entry: entry)
+            } label: {
+                Image(systemName: "square.grid.2x2")
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .frame(width: 26, height: 24)
+            .help("Mở bằng…")
+            iconButton("folder", "Hiện trong Finder (⌘R)") { store.reveal(entry) }
+            iconButton(store.copiedPath == entry.path ? "checkmark" : "doc.on.doc",
+                       store.copiedPath == entry.path ? "Đã sao chép" : "Sao chép đường dẫn (⌥⌘C)") {
+                store.copyPath(entry)
+            }
+        }
+        .font(.system(size: 13))
+    }
+
+    private func iconButton(_ symbol: String, _ help: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .frame(width: 26, height: 24)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .help(help)
+    }
+}
+
+/// Danh sách app mở được file — dùng cho nút "Mở bằng" và menu chuột phải.
+struct OpenWithItems: View {
+    @EnvironmentObject var store: Store
+    let entry: FileEntry
+
+    var body: some View {
+        ForEach(store.apps(for: entry), id: \.self) { app in
+            Button {
+                store.open(entry, with: app)
+            } label: {
+                Label {
+                    Text(FileManager.default.displayName(atPath: app.path))
+                } icon: {
+                    Image(nsImage: NSWorkspace.shared.icon(forFile: app.path))
+                }
+            }
+        }
     }
 }
 
@@ -203,19 +263,7 @@ struct FileMenu: View {
 
     var body: some View {
         Button("Mở") { store.open(entry) }
-        Menu("Mở bằng") {
-            ForEach(store.apps(for: entry), id: \.self) { app in
-                Button {
-                    store.open(entry, with: app)
-                } label: {
-                    Label {
-                        Text(FileManager.default.displayName(atPath: app.path))
-                    } icon: {
-                        Image(nsImage: NSWorkspace.shared.icon(forFile: app.path))
-                    }
-                }
-            }
-        }
+        Menu("Mở bằng") { OpenWithItems(entry: entry) }
         Divider()
         Button("Hiện trong Finder") { store.reveal(entry) }
         Button("Sao chép đường dẫn") { store.copyPath(entry) }

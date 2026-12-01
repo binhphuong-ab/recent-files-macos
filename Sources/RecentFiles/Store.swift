@@ -37,6 +37,7 @@ final class Store: ObservableObject {
     @Published private(set) var truncated = false
     @Published private(set) var isGathering = true
     @Published private(set) var isSearchingContent = false
+    @Published private(set) var copiedPath: String?   // để nút sao chép hiện ✓ một lúc
 
     /// SwiftUI List chậm dần khi quá nhiều dòng; dòng thời gian thì vài nghìn file mới nhất là đủ,
     /// muốn file cũ hơn thì gõ tìm hoặc bấm vào một ngày trên biểu đồ.
@@ -231,6 +232,10 @@ final class Store: ObservableObject {
     func copyPath(_ e: FileEntry) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(e.path, forType: .string)
+        copiedPath = e.path
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            if self?.copiedPath == e.path { self?.copiedPath = nil }
+        }
     }
 
     func apps(for e: FileEntry) -> [URL] {
