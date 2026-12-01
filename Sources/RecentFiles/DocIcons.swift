@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 
 /// Icon tự vẽ cho các định dạng mà icon hệ thống chỉ là tờ giấy trắng trơn (Markdown, PDF, EPUB, HTML, ZIP khi
 /// app mặc định không có icon riêng). Vẽ bằng vector nên sắc nét ở mọi cỡ (30 pt trong danh
@@ -9,7 +10,10 @@ enum DocIcons {
         case "md", "markdown", "mdown", "mkd", "mkdn":
             return page { rect in markdownBadge(in: rect) }
         case "pdf":
-            return page { rect in textBadge("PDF", color: NSColor(srgbRed: 0.89, green: 0.20, blue: 0.18, alpha: 1), in: rect) }
+            // Cùng kiểu với cả bộ: trang trắng, nhãn đỏ dưới đáy, chữ trắng.
+            // Ô đỏ góc vuông (không bo) cho khác các loại kia.
+            return page { rect in textBadge("PDF", color: NSColor(srgbRed: 0.80, green: 0.18, blue: 0.16, alpha: 1),
+                                            cornerRadius: 0, in: rect) }
         case "epub":
             // Nhãn vàng, chữ đen — tách hẳn khỏi PDF (đỏ) và Markdown (xám đậm).
             return page { rect in
@@ -39,61 +43,114 @@ enum DocIcons {
     /// Khung 32×32 (toạ độ lật: y đi xuống). Tờ giấy gấp góc phải trên, vài dòng chữ mờ,
     /// nhãn màu nằm ngang phía dưới và chìa ra hai bên mép giấy giống icon tài liệu của macOS.
     private static func page(badge: @escaping (NSRect) -> Void) -> NSImage {
-        let img = NSImage(size: NSSize(width: 32, height: 32), flipped: true) { _ in
-            let left: CGFloat = 6, right: CGFloat = 26, top: CGFloat = 2, bottom: CGFloat = 30, fold: CGFloat = 6
-
-            let sheet = NSBezierPath()
-            sheet.move(to: NSPoint(x: left, y: top))
-            sheet.line(to: NSPoint(x: right - fold, y: top))
-            sheet.line(to: NSPoint(x: right, y: top + fold))
-            sheet.line(to: NSPoint(x: right, y: bottom))
-            sheet.line(to: NSPoint(x: left, y: bottom))
-            sheet.close()
-
-            // Bóng đổ rất nhẹ cho tờ giấy nổi trên nền tối lẫn nền sáng.
-            NSGraphicsContext.saveGraphicsState()
-            let shadow = NSShadow()
-            shadow.shadowColor = NSColor.black.withAlphaComponent(0.25)
-            shadow.shadowOffset = NSSize(width: 0, height: -0.5)
-            shadow.shadowBlurRadius = 1
-            shadow.set()
-            NSGradient(starting: .white, ending: NSColor(white: 0.93, alpha: 1))!.draw(in: sheet, angle: 90)
-            NSGraphicsContext.restoreGraphicsState()
-
-            NSColor.black.withAlphaComponent(0.18).setStroke()
-            sheet.lineWidth = 0.5
-            sheet.stroke()
-
-            // Góc gấp.
-            let flap = NSBezierPath()
-            flap.move(to: NSPoint(x: right - fold, y: top))
-            flap.line(to: NSPoint(x: right - fold, y: top + fold))
-            flap.line(to: NSPoint(x: right, y: top + fold))
-            flap.close()
-            NSColor(white: 0.84, alpha: 1).setFill()
-            flap.fill()
-            NSColor.black.withAlphaComponent(0.18).setStroke()
-            flap.lineWidth = 0.5
-            flap.stroke()
-
-            // Dòng chữ mờ.
-            NSColor(white: 0.80, alpha: 1).setFill()
-            for (i, w) in [CGFloat(9), 12, 10].enumerated() {
-                NSBezierPath(roundedRect: NSRect(x: left + 3, y: 7 + CGFloat(i) * 2.6, width: w, height: 1.1),
-                             xRadius: 0.55, yRadius: 0.55).fill()
-            }
-
+        NSImage(size: NSSize(width: 32, height: 32), flipped: true) { _ in
+            drawSheet(dx: 0, dy: 0)
             badge(NSRect(x: 3, y: 17, width: 26, height: 10))
             return true
         }
+    }
+
+    /// Một tờ giấy gấp góc (khung 32×32, lệch đi dx/dy) với ba dòng chữ mờ.
+    private static func drawSheet(dx: CGFloat, dy: CGFloat, shade: CGFloat = 1) {
+        let left: CGFloat = 6 + dx, right: CGFloat = 26 + dx, top: CGFloat = 2 + dy, bottom: CGFloat = 30 + dy
+        let fold: CGFloat = 6
+
+        let sheet = NSBezierPath()
+        sheet.move(to: NSPoint(x: left, y: top))
+        sheet.line(to: NSPoint(x: right - fold, y: top))
+        sheet.line(to: NSPoint(x: right, y: top + fold))
+        sheet.line(to: NSPoint(x: right, y: bottom))
+        sheet.line(to: NSPoint(x: left, y: bottom))
+        sheet.close()
+
+        // Bóng đổ rất nhẹ cho tờ giấy nổi trên nền tối lẫn nền sáng.
+        NSGraphicsContext.saveGraphicsState()
+        let shadow = NSShadow()
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.25)
+        shadow.shadowOffset = NSSize(width: 0, height: -0.5)
+        shadow.shadowBlurRadius = 1
+        shadow.set()
+        NSGradient(starting: NSColor(white: shade, alpha: 1), ending: NSColor(white: 0.93 * shade, alpha: 1))!
+            .draw(in: sheet, angle: 90)
+        NSGraphicsContext.restoreGraphicsState()
+
+        NSColor.black.withAlphaComponent(0.18).setStroke()
+        sheet.lineWidth = 0.5
+        sheet.stroke()
+
+        // Góc gấp.
+        let flap = NSBezierPath()
+        flap.move(to: NSPoint(x: right - fold, y: top))
+        flap.line(to: NSPoint(x: right - fold, y: top + fold))
+        flap.line(to: NSPoint(x: right, y: top + fold))
+        flap.close()
+        NSColor(white: 0.84 * shade, alpha: 1).setFill()
+        flap.fill()
+        NSColor.black.withAlphaComponent(0.18).setStroke()
+        flap.lineWidth = 0.5
+        flap.stroke()
+
+        // Dòng chữ mờ.
+        NSColor(white: 0.80 * shade, alpha: 1).setFill()
+        for (i, w) in [CGFloat(9), 12, 10].enumerated() {
+            NSBezierPath(roundedRect: NSRect(x: left + 3, y: 7 + dy + CGFloat(i) * 2.6, width: w, height: 1.1),
+                         xRadius: 0.55, yRadius: 0.55).fill()
+        }
+    }
+
+    // MARK: - Icon cho từng nhóm ở thanh bên
+
+    private static var kindCache: [FileKind: NSImage] = [:]
+
+    /// Icon của một nhóm định dạng — thanh bên chỉ hiện icon, không có chữ.
+    static func kindIcon(_ kind: FileKind) -> NSImage {
+        if let img = kindCache[kind] { return img }
+        let img: NSImage
+        switch kind {
+        case .all:        img = stackIcon()
+        case .markdown:   img = icon(for: "md")!
+        case .pdf:        img = icon(for: "pdf")!
+        // Word / Excel / PowerPoint: dùng icon tài liệu do hệ thống cung cấp (của bộ Office đã cài)
+        // — trùng với icon trong danh sách file.
+        case .word:       img = systemIcon("docx")
+        case .excel:      img = systemIcon("xlsx")
+        case .powerpoint: img = systemIcon("pptx")
+        case .html:       img = icon(for: "html")!
+        case .ebook:      img = icon(for: "epub")!
+        case .archive:    img = icon(for: "zip")!
+        }
+        kindCache[kind] = img
         return img
+    }
+
+    private static func systemIcon(_ ext: String) -> NSImage {
+        NSWorkspace.shared.icon(for: UTType(filenameExtension: ext) ?? .data)
+    }
+
+    /// "Tất cả tài liệu": hai tờ giấy chồng nhau, tờ trước có ba ô màu (PDF, Word, Excel).
+    private static func stackIcon() -> NSImage {
+        NSImage(size: NSSize(width: 32, height: 32), flipped: true) { _ in
+            drawSheet(dx: 2.5, dy: -1.5, shade: 0.86)
+            drawSheet(dx: -1.5, dy: 1, shade: 1)
+            let colors = [
+                NSColor(srgbRed: 0.89, green: 0.20, blue: 0.18, alpha: 1),
+                NSColor(srgbRed: 0.17, green: 0.34, blue: 0.60, alpha: 1),
+                NSColor(srgbRed: 0.13, green: 0.45, blue: 0.27, alpha: 1),
+            ]
+            for (i, c) in colors.enumerated() {
+                c.setFill()
+                NSBezierPath(roundedRect: NSRect(x: 7 + CGFloat(i) * 5.2, y: 20.5, width: 4.2, height: 4.2),
+                             xRadius: 1, yRadius: 1).fill()
+            }
+            return true
+        }
     }
 
     // MARK: - Nhãn
 
     private static func textBadge(_ text: String, color: NSColor, textColor: NSColor = .white,
-                                  fontSize: CGFloat = 7.2, in rect: NSRect) {
-        fillBadge(color, in: rect)
+                                  fontSize: CGFloat = 7.2, cornerRadius: CGFloat = 2.2, in rect: NSRect) {
+        fillBadge(color, cornerRadius: cornerRadius, in: rect)
         let attrs: [NSAttributedString.Key: Any] = [
             .font: NSFont.systemFont(ofSize: fontSize, weight: .heavy),
             .foregroundColor: textColor,
@@ -138,8 +195,8 @@ enum DocIcons {
         head.fill()
     }
 
-    private static func fillBadge(_ color: NSColor, in rect: NSRect) {
-        let path = NSBezierPath(roundedRect: rect, xRadius: 2.2, yRadius: 2.2)
+    private static func fillBadge(_ color: NSColor, cornerRadius: CGFloat = 2.2, in rect: NSRect) {
+        let path = NSBezierPath(roundedRect: rect, xRadius: cornerRadius, yRadius: cornerRadius)
         NSGradient(starting: color.blended(withFraction: 0.12, of: .white) ?? color,
                    ending: color)!.draw(in: path, angle: 90)
     }

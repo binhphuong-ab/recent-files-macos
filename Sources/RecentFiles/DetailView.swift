@@ -33,7 +33,7 @@ private struct Header: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 10) {
                 Image(nsImage: IconCache.icon(entry.ext))
-                    .resizable().frame(width: 40, height: 40)
+                    .resizable().interpolation(.high).frame(width: 40, height: 40)
                     .draggable(entry.url)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(info.title ?? entry.name)

@@ -18,6 +18,10 @@ struct Facet: Identifiable {
 final class Store: ObservableObject {
     // Đầu vào từ giao diện
     @Published var kind: FileKind = .all { didSet { refilter() } }
+    /// Thứ tự các nhóm ở thanh bên — người dùng kéo thả để sắp xếp, nhớ qua các lần mở app.
+    @Published var kindOrder: [FileKind] = Store.loadKindOrder() {
+        didSet { UserDefaults.standard.set(kindOrder.map(\.rawValue), forKey: "kindOrder") }
+    }
     @Published var field: DateField = DateField(rawValue: UserDefaults.standard.string(forKey: "timeline") ?? "") ?? .modified {
         didSet { UserDefaults.standard.set(field.rawValue, forKey: "timeline"); resort() }
     }
@@ -86,6 +90,18 @@ final class Store: ObservableObject {
                 _ = try? fm.contentsOfDirectory(atPath: url.path)
             }
         }
+    }
+
+    func moveKinds(from source: IndexSet, to destination: Int) {
+        kindOrder.move(fromOffsets: source, toOffset: destination)
+    }
+
+    /// Thứ tự đã lưu; nhóm mới thêm (hoặc thiếu) nối vào cuối, nhóm đã bỏ thì lược đi.
+    private static func loadKindOrder() -> [FileKind] {
+        let saved = (UserDefaults.standard.stringArray(forKey: "kindOrder") ?? []).compactMap(FileKind.init(rawValue:))
+        var seen = Set<FileKind>()
+        let order = saved.filter { seen.insert($0).inserted }
+        return order + FileKind.allCases.filter { !seen.contains($0) }
     }
 
     var selectedEntry: FileEntry? { selection.flatMap { byPath[$0] } }

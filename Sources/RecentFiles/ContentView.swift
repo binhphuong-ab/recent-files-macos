@@ -8,7 +8,7 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             Sidebar()
-                .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 300)
+                .navigationSplitViewColumnWidth(min: 120, ideal: 140, max: 260)
         } detail: {
             // Cột xem trước là inspector: ẩn/hiện được (⇧⌘P hoặc nút bên phải thanh công cụ),
             // ẩn đi thì danh sách giãn ra hết chiều ngang.
@@ -57,12 +57,26 @@ struct Sidebar: View {
 
     var body: some View {
         List(selection: Binding(get: { store.kind }, set: { store.kind = $0 ?? .all })) {
-            Section("Định dạng") {
-                ForEach(FileKind.allCases) { k in
-                    Label(k.title, systemImage: k.symbol)
-                        .badge(store.counts[k] ?? 0)
-                        .tag(k)
+            // Chỉ icon + số file, không chữ. Tên nhóm hiện khi rê chuột và trên thanh tiêu đề.
+            // Kéo thả để đổi thứ tự (lưu lại cho lần sau).
+            Section {
+                ForEach(store.kindOrder) { k in
+                    let n = store.counts[k] ?? 0
+                    HStack {
+                        Image(nsImage: DocIcons.kindIcon(k))
+                            .resizable()
+                            .interpolation(.high)
+                            .frame(width: 30, height: 30)
+                        Spacer(minLength: 4)
+                    }
+                    .padding(.vertical, 1)
+                    .badge(n)
+                    .tag(k)
+                    .help(k.title)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(k.title), \(n) file")
                 }
+                .onMove { store.moveKinds(from: $0, to: $1) }
             }
             if !store.tags.isEmpty {
                 Section("Thẻ Finder") {
@@ -197,6 +211,7 @@ struct FileRow: View {
         HStack(spacing: 10) {
             Image(nsImage: IconCache.icon(entry.ext))
                 .resizable()
+                .interpolation(.high)      // thu nhỏ icon ảnh (vd. PDF) cho mịn, không răng cưa
                 .frame(width: 30, height: 30)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
