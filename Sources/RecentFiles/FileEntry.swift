@@ -155,19 +155,22 @@ enum Fmt {
     }()
 
     /// Nhóm theo dòng thời gian: Hôm nay, Hôm qua, từng ngày trong tuần qua, rồi từng tháng.
-    static func sections(_ items: [FileEntry], field: DateField) -> [FileSection] {
+    /// Tiêu đề nhóm của một ngày: Hôm nay, Hôm qua, thứ trong tuần, rồi "Tháng M, yyyy".
+    static func sectionKey(_ d: Date?) -> String {
         let cal = Calendar.current
         let today = cal.startOfDay(for: Date())
         let yesterday = cal.date(byAdding: .day, value: -1, to: today)!
         let week = cal.date(byAdding: .day, value: -6, to: today)!
-        func key(_ d: Date?) -> String {
-            guard let d else { return "Không rõ ngày" }
-            if d >= today { return "Hôm nay" }
-            if d >= yesterday { return "Hôm qua" }
-            if d >= week { return weekday.string(from: d).capitalized(with: Locale(identifier: "vi_VN")) }
-            let c = cal.dateComponents([.month, .year], from: d)
-            return "Tháng \(c.month!), \(c.year!)"
-        }
+        guard let d else { return "Không rõ ngày" }
+        if d >= today { return "Hôm nay" }
+        if d >= yesterday { return "Hôm qua" }
+        if d >= week { return weekday.string(from: d).capitalized(with: Locale(identifier: "vi_VN")) }
+        let c = cal.dateComponents([.month, .year], from: d)
+        return "Tháng \(c.month!), \(c.year!)"
+    }
+
+    static func sections(_ items: [FileEntry], field: DateField) -> [FileSection] {
+        let key = sectionKey
         var out: [FileSection] = []
         var current: [FileEntry] = []
         var currentKey: String?

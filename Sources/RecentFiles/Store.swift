@@ -279,6 +279,11 @@ final class Store: ObservableObject {
         truncated = list.count > displayLimit
         if truncated { list = Array(list.prefix(displayLimit)) }
         sections = Fmt.sections(list, field: f)
+        // Chọn một ngày không có file: vẫn giữ thanh tiêu đề nhóm của ngày đó (với số 0), chỉ
+        // không có dòng nào — giao diện đứng yên, không đổi sang màn hình "không có file".
+        if sections.isEmpty, let day, tag == nil, term.isEmpty {
+            sections = [FileSection(id: Fmt.sectionKey(day), items: [])]
+        }
     }
 
     // MARK: - Tìm trong nội dung (Spotlight full-text)

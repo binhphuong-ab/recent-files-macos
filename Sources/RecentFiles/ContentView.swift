@@ -121,6 +121,8 @@ struct Timeline: View {
                         .transition(.opacity)
                 }
             }
+            // Luôn chiếm hết phần còn lại: danh sách trống cũng không làm biểu đồ bị đẩy xuống giữa.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .animation(.easeInOut(duration: 0.18), value: store.listKey)
         }
         .navigationTitle(store.kind.title)
