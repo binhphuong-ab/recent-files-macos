@@ -1,6 +1,6 @@
 import AppKit
 
-/// Icon tự vẽ cho các định dạng mà icon hệ thống chỉ là tờ giấy trắng trơn (Markdown, PDF khi
+/// Icon tự vẽ cho các định dạng mà icon hệ thống chỉ là tờ giấy trắng trơn (Markdown, PDF, EPUB, HTML, ZIP khi
 /// app mặc định không có icon riêng). Vẽ bằng vector nên sắc nét ở mọi cỡ (30 pt trong danh
 /// sách, 40 pt ở cột xem trước).
 enum DocIcons {
@@ -10,6 +10,25 @@ enum DocIcons {
             return page { rect in markdownBadge(in: rect) }
         case "pdf":
             return page { rect in textBadge("PDF", color: NSColor(srgbRed: 0.89, green: 0.20, blue: 0.18, alpha: 1), in: rect) }
+        case "epub":
+            // Nhãn vàng, chữ đen — tách hẳn khỏi PDF (đỏ) và Markdown (xám đậm).
+            return page { rect in
+                textBadge("EPUB", color: NSColor(srgbRed: 0.98, green: 0.78, blue: 0.10, alpha: 1),
+                          textColor: NSColor(white: 0.08, alpha: 1), fontSize: 6.4, in: rect)
+            }
+        case "html", "htm":
+            // Cam của logo HTML5, chữ trắng.
+            return page { rect in
+                textBadge("HTML", color: NSColor(srgbRed: 0.89, green: 0.31, blue: 0.15, alpha: 1),
+                          fontSize: 6.4, in: rect)
+            }
+        case "zip", "rar", "7z":
+            // Nâu "thùng hàng" cho file nén, chữ trắng; ghi đúng đuôi (ZIP / RAR / 7Z).
+            // .dmg giữ icon ổ đĩa của hệ thống.
+            return page { rect in
+                textBadge(ext.uppercased(), color: NSColor(srgbRed: 0.55, green: 0.40, blue: 0.29, alpha: 1),
+                          in: rect)
+            }
         default:
             return nil
         }
@@ -72,11 +91,12 @@ enum DocIcons {
 
     // MARK: - Nhãn
 
-    private static func textBadge(_ text: String, color: NSColor, in rect: NSRect) {
+    private static func textBadge(_ text: String, color: NSColor, textColor: NSColor = .white,
+                                  fontSize: CGFloat = 7.2, in rect: NSRect) {
         fillBadge(color, in: rect)
         let attrs: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 7.2, weight: .heavy),
-            .foregroundColor: NSColor.white,
+            .font: NSFont.systemFont(ofSize: fontSize, weight: .heavy),
+            .foregroundColor: textColor,
             .kern: 0.4,
         ]
         let s = NSAttributedString(string: text, attributes: attrs)
