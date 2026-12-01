@@ -134,7 +134,11 @@ struct QuickLookView: NSViewRepresentable {
         }
     }
 
+    /// KHÔNG gọi `close()` ở đây: lúc SwiftUI gỡ view thì QLPreviewView thường đã tự ngừng
+    /// (rời cửa sổ, hoặc chưa kịp hiện vì đổi file quá nhanh / ẩn cột xem trước). `close()` gọi
+    /// `deactivate`, mà `deactivate` assert view phải đang chạy → app bị abort. Chỉ cần nhả
+    /// file ra; phần còn lại QLPreviewView tự dọn khi bị huỷ (shouldCloseWithWindow mặc định bật).
     static func dismantleNSView(_ view: QLPreviewView, coordinator: ()) {
-        view.close()
+        view.previewItem = nil
     }
 }
