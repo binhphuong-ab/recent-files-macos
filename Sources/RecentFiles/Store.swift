@@ -194,7 +194,7 @@ final class Store: ObservableObject {
     func restart() {
         mainQuery?.stop()
         isGathering = true
-        let q = SpotlightQuery(predicate: SpotlightQuery.documentsPredicate(), filter: pathFilter, includeVolumes: includeVolumes) { [weak self] items, finished in
+        let q = SpotlightQuery(predicate: SpotlightQuery.documentsPredicate(), filter: pathFilter) { [weak self] items, finished in
             self?.receive(items, finished: finished)
         }
         mainQuery = q
@@ -317,7 +317,7 @@ final class Store: ObservableObject {
             guard let self else { return }
             self.contentQuery?.stop()
             self.isSearchingContent = true
-            let q = SpotlightQuery(predicate: predicate, filter: self.pathFilter, includeVolumes: self.includeVolumes) { [weak self] items, finished in
+            let q = SpotlightQuery(predicate: predicate, filter: self.pathFilter) { [weak self] items, finished in
                 guard let self else { return }
                 self.contentHits = Set(items.map(\.path))
                 if finished { self.isSearchingContent = false }

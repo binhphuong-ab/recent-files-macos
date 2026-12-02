@@ -36,6 +36,8 @@ một file được ghi, nó đọc tên, ngày, và cả chữ bên trong file 
 khách hàng của chỉ mục đó. App này cũng vậy — dùng `NSMetadataQuery` (tương đương lệnh `mdfind`),
 nên không tốn thêm CPU/ổ đĩa để quét, và tìm được nội dung file mà không cần tự mở từng file.
 
+**Dropbox / Google Drive / OneDrive (trong `~/Library/CloudStorage`)** chỉ hiện khi app có **Full Disk Access** (System Settings → Privacy & Security → Full Disk Access) — thiếu quyền này, Spotlight không trả về file nào trong đó. App hỏi Spotlight toàn máy rồi tự lọc, vì hỏi theo "thư mục người dùng" thì Spotlight trả thiếu file Dropbox.
+
 Phạm vi: thư mục người dùng (gồm iCloud Drive, Google Drive / OneDrive / Dropbox trong
 `~/Library/CloudStorage`) và ổ ngoài trong `/Volumes`. Bỏ qua file ẩn, phần còn lại của `~/Library`,
 bên trong gói `.app`, và các thư mục build của code (`node_modules`, `build`, `dist`, `out`, `target`,

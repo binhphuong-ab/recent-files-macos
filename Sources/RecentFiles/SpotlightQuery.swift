@@ -13,7 +13,7 @@ final class SpotlightQuery: NSObject {
     private let onResults: ([FileEntry], _ finished: Bool) -> Void
     private var finished = false
 
-    init(predicate: NSPredicate, filter: PathFilter, includeVolumes: Bool,
+    init(predicate: NSPredicate, filter: PathFilter,
          onResults: @escaping ([FileEntry], Bool) -> Void) {
         self.filter = filter
         self.onResults = onResults
@@ -22,7 +22,12 @@ final class SpotlightQuery: NSObject {
         queue.qualityOfService = .userInitiated
         query.operationQueue = queue
         query.predicate = predicate
-        query.searchScopes = includeVolumes ? [NSMetadataQueryUserHomeScope, "/Volumes"] : [NSMetadataQueryUserHomeScope]
+        // Hỏi toàn máy rồi tự lọc bằng PathFilter (thư mục người dùng, /Volumes nếu bật, loại trừ…).
+        // Không dùng phạm vi "thư mục người dùng": với Dropbox dạng File Provider
+        // (~/Library/CloudStorage) Spotlight trả về thiếu và không ổn định — có lần sót trọn một
+        // thư mục 73 file — dù vẫn lập chỉ mục đủ. Lưu ý: file trong CloudStorage chỉ được trả về
+        // khi app có Full Disk Access (System Settings → Privacy & Security).
+        query.searchScopes = [NSMetadataQueryLocalComputerScope]
         query.notificationBatchingInterval = 0.5
         // Lấy sẵn các thuộc tính này cùng lúc với kết quả. Không có dòng này, mỗi lần
         // NSMetadataItem.value(forAttribute:) là một lần gọi XPC sang mds — 23k file × 7 thuộc
